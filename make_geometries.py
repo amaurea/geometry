@@ -26,6 +26,8 @@ cases = [
 	# Sidelobe maps, e.g. Moon- and Sun-centered. Low resolution
 	# because the sources themselves are extended. Variants not needed
 	["sidelobe", None, None, None, None, [["",8,[]]]],
+	# Focal plane. Right-handed
+	["fplane_lat",-3.5, 3.5,   -4,    4, [["",1/2,[]]]],
 ]
 
 for name, dec1, dec2, ra1, ra2, subs in cases:
@@ -36,7 +38,8 @@ for name, dec1, dec2, ra1, ra2, subs in cases:
 	if ra2  is not None: box[1,1] = ra2 *utils.degree
 	oshape, owcs = enmap.subgeo(shape, wcs, box=box)
 	for suffix, down, bands in subs:
-		oshape, owcs = enmap.downgrade_geometry(oshape, owcs, down)
+		if down < 1: oshape, owcs = enmap.upgrade_geometry  (oshape, owcs, 1/down)
+		else:        oshape, owcs = enmap.downgrade_geometry(oshape, owcs,   down)
 		ofile = "%s%s.fits" % (name, suffix)
 		print("Writing %s (%d,%d) %s" % (ofile, oshape[0], oshape[1], str(owcs)))
 		enmap.write_map_geometry(ofile, oshape, owcs)
